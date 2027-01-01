@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control administrativo del taxi</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5eaf1;--blue:#2457d6;--green:#16834a;--red:#c0392b;--amber:#a96508;--shadow:0 8px 28px rgba(25,42,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#142d59,#2457d6);color:#fff;padding:28px 20px 56px}.wrap{max-width:1120px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{opacity:.82;margin-top:6px;font-size:14px}.year-pill{border:1px solid #ffffff55;border-radius:999px;padding:8px 13px;font-size:13px}
+main{max-width:1120px;margin:-34px auto 50px;padding:0 18px}.panel,.stat,.calendar-wrap,.detail{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.controls{display:flex;align-items:end;gap:14px;padding:18px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:7px;min-width:150px;flex:1}label{font-size:12px;font-weight:700;color:var(--muted)}input,select,textarea{font:inherit;color:var(--ink);border:1px solid #d7deea;border-radius:10px;padding:11px 12px;background:#fff;width:100%;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2457d61a}button{font:inherit;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(.96)}button.secondary{background:#edf2ff;color:#244aaf}button.light{background:#f1f3f7;color:#344054}button.danger{background:#fff0ee;color:#a52b20}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:16px 0}.stat{padding:17px}.stat .k{font-size:12px;color:var(--muted);font-weight:650}.stat .v{font-size:23px;font-weight:800;margin-top:7px;letter-spacing:-.5px}.stat.green .v{color:var(--green)}.stat.amber .v{color:var(--amber)}.stat.red .v{color:var(--red)}
+.content{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:16px}.calendar-wrap{padding:18px}.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.cal-head h2{font-size:18px;margin:0}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-bottom:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week div{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:7px 0}.day{min-height:77px;border:1px solid var(--line);border-radius:10px;padding:7px;text-align:left;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:5px}.day:hover{border-color:#9db4f4}.day .num{font-size:12px;font-weight:800}.day .amount{font-size:10px;color:var(--muted);font-weight:650}.day .tag{font-size:9px;font-weight:800;border-radius:5px;padding:3px 5px}.day.paid{background:#effaf3;border-color:#b9e5c9}.day.pending{background:#fff8e9;border-color:#f2d79b}.day.plate{background:#fff0ee;border-color:#f1c0ba}.day.selected{outline:2px solid var(--blue);outline-offset:1px}.empty{border:0;background:transparent;min-height:50px;pointer-events:none}
+.detail{padding:18px;height:max-content}.detail h2{font-size:18px;margin:0 0 5px}.detail .hint{font-size:12px;color:var(--muted);margin-bottom:18px}.detail .field{margin:12px 0}.choice{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.choice button{padding:10px 5px;font-size:12px;background:#f1f3f7;color:#344054}.choice button.active{background:#2457d6;color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.actions button{flex:1}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}
+.accounting{margin-top:17px;padding:20px}.section-title{margin:0 0 5px;font-size:19px}.section-sub{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.form-grid .field{min-width:0}.table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px}td strong{font-size:13px}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800}.pill.pending{background:#fff4df;color:#9a5b00}.pill.paid{background:#eaf8ef;color:#167444}.pill.partial{background:#edf2ff;color:#244aaf}.account-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}.mini-stat{border:1px solid var(--line);border-radius:12px;padding:13px}.mini-stat span{display:block;color:var(--muted);font-size:11px}.mini-stat strong{display:block;font-size:19px;margin-top:6px}.empty-row{text-align:center;color:var(--muted);padding:18px}
+.quote-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}.quote-actions button{flex:0 1 auto}.bottom{margin-top:17px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.bottom p{margin:0;color:var(--muted);font-size:12px}.hidden{display:none}
+@media(max-width:780px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-summary{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}.day{min-height:65px;padding:5px}.day .amount{font-size:9px}.top{align-items:flex-start}.brand{font-size:19px}}
+@media(max-width:420px){main{padding:0 10px}.calendar-wrap{padding:11px}.week,.days{gap:3px}.day{min-height:58px;padding:4px}.day .tag{font-size:8px}.stat{padding:13px}.stat .v{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">🚕 Control administrativo del taxi</div><div class="sub">Registro diario de cobros, pagos y días de pico y placa</div></div><div class="year-pill">Bogotá · Colombia · COP ($)</div></div></header>
+<main>
+<section class="panel controls">
+ <div class="field"><label for="year">AÑO</label><select id="year"></select></div>
+ <div class="field"><label for="month">MES</label><select id="month"></select></div>
+ <div class="field"><label for="defaultRate">COBRO DIARIO HABITUAL ($)</label><input id="defaultRate" type="number" min="0" step="1000" value="100000"></div>
+ <div class="field"><label for="plateDigit">ÚLTIMO DÍGITO DE LA PLACA</label><select id="plateDigit"></select></div>
+ <button id="applyRate" type="button">Aplicar tarifa a días nuevos</button>
+</section>
+<section class="stats">
+ <div class="stat"><div class="k">Total esperado del mes</div><div class="v" id="expected">$0</div></div>
+ <div class="stat green"><div class="k">Dinero recibido</div><div class="v" id="received">$0</div></div>
+ <div class="stat amber"><div class="k">Pendiente por cobrar</div><div class="v" id="pendingTotal">$0</div></div>
+ <div class="stat red"><div class="k">Días de pico y placa</div><div class="v" id="plateDays">0</div></div>
+</section>
+<div class="content">
+ <section class="calendar-wrap">
+  <div class="cal-head"><h2 id="monthTitle">Calendario</h2><span id="daysCount" style="font-size:12px;color:#667085"></span></div>
+  <div class="legend"><span><i class="dot" style="background:#16834a"></i>Pagado</span><span><i class="dot" style="background:#d18a16"></i>Pendiente</span><span><i class="dot" style="background:#c0392b"></i>Pico y placa</span></div>
+  <div id="plateNotice" class="note" style="margin:0 0 12px"></div>
+  <div class="week"><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div></div>
+  <div class="days" id="calendar"></div>
+ </section>
+ <aside class="detail">
+  <h2 id="detailTitle">Selecciona un día</h2><div class="hint" id="detailHint">Elige una fecha del calendario para registrar su movimiento.</div>
+  <div id="editor" class="hidden">
+   <div class="field"><label>ESTADO DEL DÍA</label><div class="choice"><button type="button" data-status="paid">Pagado</button><button type="button" data-status="pending">Pendiente</button><button type="button" data-status="plate">Pico y placa</button></div></div>
+   <div class="field"><label for="dayAmount">VALOR A COBRAR ($)</label><input id="dayAmount" type="number" min="0" step="1000"></div>
+   <div class="field"><label for="paidAmount">VALOR RECIBIDO ($)</label><input id="paidAmount" type="number" min="0" step="1000"></div>
+   <div class="field"><label for="dayNote">OBSERVACIONES</label><textarea id="dayNote" rows="3" placeholder="Ej. pago recibido en efectivo..."></textarea></div>
+   <div class="actions"><button id="saveDay" type="button">Guardar día</button><button id="clearDay" type="button" class="light">Limpiar</button></div>
+   <div class="note">Los días marcados como pico y placa quedan excluidos del cobro. Puedes cambiar el estado manualmente si hay una excepción oficial.</div>
+  </div>
+ </aside>
+</div>
+<section class="panel accounting">
+ <h2 class="section-title">📒 Cuenta del propietario por periodos</h2>
+ <p class="section-sub">Registra cuánto quedó debiendo el conductor en cada rango de fechas. Las consignaciones se aplican primero a la deuda más antigua. Cada cotización generada conserva una copia de las cuentas de ese momento.</p>
+ <div class="form-grid">
+  <div class="field"><label for="periodStart">FECHA INICIAL</label><input id="periodStart" type="date"></div>
+  <div class="field"><label for="periodEnd">FECHA FINAL</label><input id="periodEnd" type="date"></div>
+  <div class="field"><label for="periodAmount">VALOR QUE QUEDÓ DEBIENDO ($)</label><input id="periodAmount" type="number" min="0" step="1000" placeholder="Ej. 440000"></div>
+  <button id="addPeriod" type="button">Agregar periodo</button>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Periodo</th><th>Valor registrado</th><th>Abonado a este periodo</th><th>Saldo del periodo</th><th>Estado</th></tr></thead><tbody id="periodRows"></tbody></table></div>
+ <div style="height:1px;background:var(--line);margin:20px 0"></div>
+ <h3 class="section-title" style="font-size:16px">💵 Registrar consignación del conductor</h3>
+ <p class="section-sub">Guarda cada consignación con su fecha y valor. El abono se aplica a las deudas más antiguas, sin borrar el historial.</p>
+ <div class="form-grid">
+  <div class="field"><label for="paymentDate">FECHA DE CONSIGNACIÓN</label><input id="paymentDate" type="date"></div>
+  <div class="field"><label for="paymentAmount">VALOR CONSIGNADO ($)</label><input id="paymentAmount" type="number" min="1" step="1000" placeholder="Ej. 200000"></div>
+  <div class="field" style="grid-column:span 2"><label for="paymentNote">OBSERVACIÓN / REFERENCIA</label><input id="paymentNote" type="text" placeholder="Ej. Consignación por Nequi, comprobante..."></div>
+  <button id="addPayment" type="button">Guardar consignación</button>
+ </div>
+ <div class="account-summary">
+  <div class="mini-stat"><span>Total de periodos registrados</span><strong id="sumCharged">$0</strong></div>
+  <div class="mini-stat"><span>Total consignado</span><strong id="sumPayments">$0</strong></div>
+  <div class="mini-stat"><span>Deuda acumulada pendiente</span><strong id="sumBalance">$0</strong></div>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Valor consignado</th><th>Observación</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+ <div class="quote-actions"><button id="createQuote" type="button">Crear y compartir cotización PDF</button><button id="export" type="button" class="secondary">Exportar respaldo</button><button id="importBtn" type="button" class="light">Importar respaldo</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
+ <h3 class="section-title" style="font-size:16px">🧾 Cotizaciones guardadas</h3>
+ <p class="section-sub">Cada cotización guarda una copia de los saldos y consignaciones al momento de crearla. Puedes volver a descargarla o compartirla más adelante.</p>
+ <div class="table-wrap"><table><thead><tr><th>Fecha de creación</th><th>Total registrado</th><th>Consignado</th><th>Saldo cotizado</th><th>Acciones</th></tr></thead><tbody id="quoteRows"></tbody></table></div>
+</section>
+<section class="panel bottom"><p>Los datos y el historial de cotizaciones se guardan automáticamente en este navegador. Exporta un respaldo para trasladarlos a otro dispositivo.</p></section>
+</main>
+<script>
+'use strict';
+const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n)||0);
+const storageKey='taxiControlColombia_v1',accountsKey='taxiControlAccounts_v1',quotesKey='taxiControlQuotes_v1';
+let data={},periods=[],payments=[],quotes=[],selected=null,status='pending';
+const taxiPairs=[[1,2],[3,4],[5,6],[7,8],[9,0]];
+const taxiAnchor=new Date(2026,11,1);
+const holidayCache=new Map();
+function dateKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
+function easterSunday(year){
+ const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+ return new Date(year,month-1,day);
+}
+function nextMonday(date){const d=new Date(date),w=d.getDay();d.setDate(d.getDate()+(w===1?0:(8-w)%7));return d}
+function colombianHolidays(year){
+ const set=new Set(),add=d=>set.add(dateKey(d));
+ [[0,1],[4,1],[6,20],[7,7],[11,8],[11,25]].forEach(([m,d])=>add(new Date(year,m,d)));
+ [[0,6],[2,19],[5,29],[7,15],[9,12],[10,1],[10,11]].forEach(([m,d])=>add(nextMonday(new Date(year,m,d))));
+ const easter=easterSunday(year),plus=n=>{const d=new Date(easter);d.setDate(d.getDate()+n);return d};
+ add(plus(-3));add(plus(-2));add(nextMonday(plus(39)));add(nextMonday(plus(60)));add(nextMonday(plus(68)));
+ return set;
+}
+function restrictedPairForDate(date){
+ let steps=0;const target=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+ if(target>=taxiAnchor){for(let d=new Date(taxiAnchor);d<target;){d.setDate(d.getDate()+1);if(d.getDay()!==0)steps++}}
+ else{for(let d=new Date(target);d<taxiAnchor;){if(d.getDay()!==0)steps--;d.setDate(d.getDate()+1)}}
+ return taxiPairs[((4+steps)%5+5)%5];
+}
+function isOfficialPlateDay(y,m,d){
+ const date=new Date(y,m,d);if(date.getDay()===0)return false;
+ if(!holidayCache.has(y))holidayCache.set(y,colombianHolidays(y));
+ if(holidayCache.get(y).has(dateKey(date)))return false;
+ return restrictedPairForDate(date).includes(Number($('plateDigit').value));
+}
+function load(){
+ try{const v=JSON.parse(localStorage.getItem(storageKey)||'{}');data=v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{data={}}
+ try{const a=JSON.parse(localStorage.getItem(accountsKey)||'{}');periods=Array.isArray(a.periods)?a.periods:[];payments=Array.isArray(a.payments)?a.payments:[]}catch{periods=[];payments=[]}
+ try{const q=JSON.parse(localStorage.getItem(quotesKey)||'[]');quotes=Array.isArray(q)?q:[]}catch{quotes=[]}
+}
+function persist(){localStorage.setItem(storageKey,JSON.stringify(data));persistAccounts()}
+function persistAccounts(){localStorage.setItem(accountsKey,JSON.stringify({periods,payments}))}
+function persistQuotes(){localStorage.setItem(quotesKey,JSON.stringify(quotes))}
+function key(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function current(){return{y:Number($('year').value),m:Number($('month').value)}}
+function initSelectors(){
+ const now=new Date();
+ for(let digit=0;digit<=9;digit++){const o=document.createElement('option');o.value=digit;o.textContent=digit;$('plateDigit').append(o)}
+ $('plateDigit').value='9';
+ for(let yr=2026;yr<=2045;yr++){const o=document.createElement('option');o.value=yr;o.textContent=yr;$('year').append(o)}
+ $('year').value=Math.max(2026,Math.min(2045,now.getFullYear()));
+ months.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m;$('month').append(o)});
+ $('month').value=now.getMonth();
+}
+function render(){
+ const {y,m}=current(),first=new Date(y,m,1),total=new Date(y,m+1,0).getDate(),offset=(first.getDay()+6)%7;
+ $('plateNotice').innerHTML=`Calendario de taxis de Bogotá para ${months[m]} de ${y}, placa terminada en ${$('plateDigit').value}. El pico y placa se calcula por rotación; domingos y festivos no tienen restricción. <a href="https://www.movilidadbogota.gov.co/pico-y-placa" target="_blank" rel="noopener">Consultar calendario oficial</a>. Si la Secretaría anuncia una excepción extraordinaria, prevalece el aviso oficial.`;
+ $('monthTitle').textContent=`${months[m]} ${y}`;$('daysCount').textContent=`${total} días`;
+ const cal=$('calendar');cal.innerHTML='';for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';cal.append(e)}
+ let expected=0,received=0,pending=0,plates=0;
+ for(let d=1;d<=total;d++){
+  const k=key(y,m,d),e=data[k],autoPlate=isOfficialPlateDay(y,m,d),st=e?.status||(autoPlate?'plate':'pending'),amt=Number(e?.amount??(autoPlate?0:$('defaultRate').value))||0,got=Number(e?.received)||0;
+  if(st==='plate')plates++;else{expected+=amt;received+=got;pending+=Math.max(0,amt-got)}
+  const b=document.createElement('button');b.type='button';b.className='day '+(st==='plate'?'plate':st==='paid'?'paid':'pending')+(selected===k?' selected':'');
+  const label=st==='plate'?'Pico y placa':st==='paid'?'Pagado':'Pendiente';
+  b.innerHTML=`<span class="num">${d}</span><span class="amount">${st==='plate'?'Sin cobro':money(amt)}</span><span class="tag">${label}</span>`;
+  b.addEventListener('click',()=>selectDay(d));cal.append(b);
+ }
+ $('expected').textContent=money(expected);$('received').textContent=money(received);$('pendingTotal').textContent=money(pending);$('plateDays').textContent=plates;
+}
+function selectDay(d){
+ const {y,m}=current();selected=key(y,m,d);const e=data[selected]||{status:isOfficialPlateDay(y,m,d)?'plate':'pending',amount:isOfficialPlateDay(y,m,d)?0:(Number($('defaultRate').value)||0),received:0,note:''};
+ status=e.status;$('detailTitle').textContent=`${d} de ${months[m]} de ${y}`;$('detailHint').textContent='Edita el cobro y guarda los cambios.';
+ $('editor').classList.remove('hidden');$('dayAmount').value=e.amount??$('defaultRate').value;$('paidAmount').value=e.received??0;$('dayNote').value=e.note||'';
+ document.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('active',b.dataset.status===status));render();
+}
+document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{status=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));if(status==='plate'){$('dayAmount').value=0;$('paidAmount').value=0}}));
+$('saveDay').addEventListener('click',()=>{
+ if(!selected)return;const e={status,amount:Math.max(0,Number($('dayAmount').value)||0),received:Math.max(0,Number($('paidAmount').value)||0),note:$('dayNote').value.trim()};
+ if(status==='plate'){e.amount=0;e.received=0}
+ if(e.received>e.amount&&status!=='plate'&&!confirm('El valor recibido supera el valor a cobrar. ¿Guardar de todas formas?'))return;
+ data[selected]=e;persist();render();$('detailHint').textContent='Cambios guardados correctamente.';
+});
+$('clearDay').addEventListener('click',()=>{if(!selected)return;if(confirm('¿Quieres borrar el registro de este día?')){delete data[selected];persist();$('editor').classList.add('hidden');$('detailTitle').textContent='Selecciona un día';$('detailHint').textContent='El registro fue eliminado.';selected=null;render()}});
+function resetSelection(){selected=null;$('editor').classList.add('hidden');$('detailTitle').textContent='Selecciona un día';$('detailHint').textContent='Elige una fecha del calendario.';render()}
+$('year').addEventListener('change',resetSelection);$('month').addEventListener('change',resetSelection);$('plateDigit').addEventListener('change',resetSelection);
+$('applyRate').addEventListener('click',()=>{const rate=Math.max(0,Number($('defaultRate').value)||0),{y,m}=current(),total=new Date(y,m+1,0).getDate();let count=0;for(let d=1;d<=total;d++){const k=key(y,m,d);if(!data[k]){const plate=isOfficialPlateDay(y,m,d);data[k]={status:plate?'plate':'pending',amount:plate?0:rate,received:0,note:plate?'Pico y placa según rotación automática de Bogotá':''};count++}}persist();render();alert(`Tarifa aplicada a ${count} días nuevos de ${months[m]} de ${y}. Los registros existentes no se modificaron.`)});
+function formatDate(v){if(!v)return'Fecha sin definir';const[y,m,d]=v.split('-');return`${d}/${m}/${y}`}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function accountSnapshot(){
+ const sorted=[...periods].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)),allocation=new Map(sorted.map(p=>[p.id,0]));
+ const ordered=[...payments].sort((a,b)=>a.date.localeCompare(b.date));
+ for(const pay of ordered){let left=Number(pay.amount)||0;for(const p of sorted){const due=Math.max(0,(Number(p.amount)||0)-(allocation.get(p.id)||0));if(due<=0)continue;const used=Math.min(left,due);allocation.set(p.id,(allocation.get(p.id)||0)+used);left-=used;if(left<=0)break}}
+ return{periods:sorted.map(p=>({start:p.start,end:p.end,amount:Number(p.amount)||0,paid:allocation.get(p.id)||0,balance:Math.max(0,(Number(p.amount)||0)-(allocation.get(p.id)||0))})),payments:ordered.map(p=>({date:p.date,amount:Number(p.amount)||0,note:p.note||''})),total:sorted.reduce((s,p)=>s+(Number(p.amount)||0),0),paid:ordered.reduce((s,p)=>s+(Number(p.amount)||0),0),balance:Math.max(0,sorted.reduce((s,p)=>s+(Number(p.amount)||0),0)-ordered.reduce((s,p)=>s+(Number(p.amount)||0),0))};
+}
+function renderAccounts(){
+ const snap=accountSnapshot(),tbody=$('periodRows');tbody.innerHTML='';
+ if(!snap.periods.length)tbody.innerHTML='<tr><td colspan="5" class="empty-row">Todavía no hay periodos registrados.</td></tr>';
+ for(const p of snap.periods){const state=p.balance===0?'Pagado':p.paid>0?'Abonado parcialmente':'Pendiente',tr=document.createElement('tr');tr.innerHTML=`<td><strong>${formatDate(p.start)} – ${formatDate(p.end)}</strong></td><td>${money(p.amount)}</td><td>${money(p.paid)}</td><td><strong>${money(p.balance)}</strong></td><td><span class="pill ${p.balance===0?'paid':p.paid>0?'partial':'pending'}">${state}</span></td>`;tbody.append(tr)}
+ $('sumCharged').textContent=money(snap.total);$('sumPayments').textContent=money(snap.paid);$('sumBalance').textContent=money(snap.balance);
+ const pr=$('paymentRows');pr.innerHTML='';if(!snap.payments.length)pr.innerHTML='<tr><td colspan="3" class="empty-row">Todavía no hay consignaciones registradas.</td></tr>';
+ for(const p of [...snap.payments].reverse()){const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${formatDate(p.date)}</strong></td><td>${money(p.amount)}</td><td>${escapeHTML(p.note||'—')}</td>`;pr.append(tr)}
+ renderQuotes();
+}
+function renderQuotes(){
+ const tbody=$('quoteRows');tbody.innerHTML='';
+ if(!quotes.length){tbody.innerHTML='<tr><td colspan="5" class="empty-row">Todavía no hay cotizaciones guardadas.</td></tr>';return}
+ for(const q of [...quotes].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))){
+  const tr=document.createElement('tr'),date=new Date(q.createdAt).toLocaleString('es-CO');
+  tr.innerHTML=`<td><strong>${escapeHTML(date)}</strong></td><td>${money(q.snapshot.total)}</td><td>${money(q.snapshot.paid)}</td><td><strong>${money(q.snapshot.balance)}</strong></td><td><button type="button" class="secondary" data-quote-action="share" data-id="${escapeHTML(q.id)}">Compartir PDF</button> <button type="button" class="light" data-quote-action="download" data-id="${escapeHTML(q.id)}">Descargar</button></td>`;tbody.append(tr);
+ }
+ tbody.querySelectorAll('[data-quote-action]').forEach(b=>b.addEventListener('click',()=>{const q=quotes.find(x=>x.id===b.dataset.id);if(q)deliverQuote(q,b.dataset.quoteAction==='share')}));
+}
+function pdfAscii(text){return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim()}
+function pdfEscape(text){return pdfAscii(text).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function quoteLines(q){
+ const s=q.snapshot,lines=['COTIZACION - CUENTA DEL TAXI','Bogota, Colombia - Valores en pesos colombianos (COP)',`Generada: ${new Date(q.createdAt).toLocaleString('es-CO')}`,'','RESUMEN',`Total registrado: ${money(s.total)}`,`Total consignado: ${money(s.paid)}`,`Saldo pendiente: ${money(s.balance)}`,'','DETALLE DE PERIODOS'];
+ if(s.periods.length){for(const p of s.periods){lines.push(`${formatDate(p.start)} al ${formatDate(p.end)} | Registrado ${money(p.amount)} | Abonado ${money(p.paid)} | Saldo ${money(p.balance)}`)}}else lines.push('No hay periodos registrados.');
+ lines.push('','HISTORIAL DE CONSIGNACIONES');
+ if(s.payments.length){for(const p of s.payments){lines.push(`${formatDate(p.date)} | ${money(p.amount)} | ${p.note||'Sin observacion'}`)}}else lines.push('No hay consignaciones registradas.');
+ lines.push('','Las consignaciones se aplican primero a las deudas mas antiguas.','Esta cotizacion refleja los registros guardados al momento de generarla.');
+ return lines.flatMap(line=>{const clean=pdfAscii(line),out=[];for(let i=0;i<clean.length;i+=88)out.push(clean.slice(i,i+88));return out.length?out:['']});
+}
+function buildPdf(q){
+ const lines=quoteLines(q),pages=[];for(let i=0;i<lines.length;i+=48)pages.push(lines.slice(i,i+48));if(!pages.length)pages.push([]);
+ const objects=[];objects[1]='<< /Type /Catalog /Pages 2 0 R >>';objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+ const pageRefs=[];
+ pages.forEach((page,i)=>{
+  const pageId=4+i*2,streamId=pageId+1;pageRefs.push(`${pageId} 0 R`);
+  let stream='BT\n/F1 10 Tf\n50 790 Td\n14 TL\n';
+  for(const line of page)stream+=`(${pdfEscape(line)}) Tj\nT*\n`;
+  stream+='ET';
+  objects[pageId]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${streamId} 0 R >>`;
+  objects[streamId]=`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+ });
+ objects[2]=`<< /Type /Pages /Kids [${pageRefs.join(' ')}] /Count ${pages.length} >>`;
+ let pdf='%PDF-1.4\n',offsets=[0];
+ for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`}
+ const xref=pdf.length;pdf+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+ for(let i=1;i<objects.length;i++)pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;
+ pdf+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([pdf],{type:'application/pdf'});
+}
+function quoteFilename(q){return`cotizacion-taxi-${q.createdAt.slice(0,10)}-${q.id.slice(-6)}.pdf`}
+async function deliverQuote(q,share){
+ const blob=buildPdf(q),file=new File([blob],quoteFilename(q),{type:'application/pdf'});
+ if(share&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'Cotización de cuenta del taxi',text:`Saldo pendiente: ${money(q.snapshot.balance)}`});return}catch(err){if(err.name==='AbortError')return;console.error('No se pudo compartir la cotización:',err)}
+ }
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=quoteFilename(q);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ if(share)alert('La cotización PDF se descargó. Desde el archivo descargado puedes compartirla por WhatsApp u otra aplicación.');
+}
+$('createQuote').addEventListener('click',async()=>{
+ if(!periods.length){alert('Agrega al menos un periodo antes de crear la cotización.');return}
+ const q={id:`q-${Date.now()}-${Math.random().toString(16).slice(2,8)}`,createdAt:new Date().toISOString(),snapshot:accountSnapshot()};
+ quotes.unshift(q);persistQuotes();renderQuotes();await deliverQuote(q,true);
+});
+$('addPeriod').addEventListener('click',()=>{const start=$('periodStart').value,end=$('periodEnd').value,amount=Number($('periodAmount').value);if(!start||!end||end<start||!Number.isFinite(amount)||amount<=0){alert('Ingresa un rango de fechas válido y un valor mayor que cero.');return}periods.push({id:`p-${Date.now()}-${Math.random().toString(16).slice(2)}`,start,end,amount});persistAccounts();$('periodAmount').value='';renderAccounts()});
+$('addPayment').addEventListener('click',()=>{const date=$('paymentDate').value,amount=Number($('paymentAmount').value),note=$('paymentNote').value.trim();if(!date||!Number.isFinite(amount)||amount<=0){alert('Ingresa la fecha y un valor de consignación mayor que cero.');return}payments.push({id:`a-${Date.now()}-${Math.random().toString(16).slice(2)}`,date,amount,note});persistAccounts();$('paymentAmount').value='';$('paymentNote').value='';renderAccounts()});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'ControlTaxi',version:3,exportedAt:new Date().toISOString(),data,periods,payments,quotes},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo-control-taxi.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async ev=>{const file=ev.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text()),incoming=obj.data||obj;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('invalid backup');if(confirm('La importación reemplazará los registros actuales de este navegador. ¿Continuar?')){data=incoming;periods=Array.isArray(obj.periods)?obj.periods:[];payments=Array.isArray(obj.payments)?obj.payments:[];quotes=Array.isArray(obj.quotes)?obj.quotes:[];persist();persistQuotes();render();renderAccounts();alert('Respaldo importado correctamente.')}}catch{alert('No se pudo leer el archivo. Selecciona un respaldo JSON válido.')}ev.target.value=''});
+$('paymentDate').value=new Date().toISOString().slice(0,10);
+load();initSelectors();render();renderAccounts();
+</script>
+</body>
+</html>
